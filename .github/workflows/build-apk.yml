@@ -1,0 +1,46 @@
+name: Build Roohu ClipForge APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Check source and bundled assets
+        run: |
+          test -s app/src/main/assets/Roohu-ClipForge.html
+          test -s app/src/main/java/com/roohu/clipforge/MainActivity.java
+          for f in Anton-Regular Bangers-Regular ArchivoBlack-Regular BebasNeue-Regular Poppins-Black Poppins-ExtraBold Michroma-Regular Bungee-Regular LuckiestGuy-Regular RussoOne-Regular BlackOpsOne-Regular Tajawal-Black; do test -s "app/src/main/assets/fonts/$f.ttf"; done
+          for f in whoosh_01.wav impact_01.wav riser_01.wav pop_01.wav glitch_01.wav; do test -s "app/src/main/assets/sfx/$f"; done
+      - name: Validate shared JavaScript
+        run: |
+          node --check shared/core/validate.js
+          node --check shared/core/clips.js
+          node --check shared/core/motion.js
+          node - <<'NODE'
+          const v=require('./shared/core/validate.js');
+          if (!v || typeof v.validateExportConfig !== 'function' || typeof v.validateCandidates !== 'function') process.exit(1);
+          console.log('Shared validation exports OK');
+          NODE
+      - name: Build debug APK
+        run: gradle --no-daemon --stacktrace assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Roohu-ClipForge-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
