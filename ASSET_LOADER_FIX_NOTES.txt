@@ -1,0 +1,47 @@
+Roohu ClipForge M27 - Asset Loader Fix
+
+Fix:
+- Keeps SAF read permission when the picker offers a persistable grant.
+- Copies selected content:// video and optional camera media to a private app cache file before native Media3 export.
+- Reuses the cached copy for subsequent clips.
+- Shows a clearer error if Android cannot read/copy the selected source.
+
+Why:
+The export pipeline was passing the picker content URI directly into Media3 Transformer. Some Android document providers give temporary or provider-backed URIs that Media3's asset loader cannot read reliably.
+
+Build:
+Upload this patched project in place of the old M27 source, then run the Android debug APK workflow.
+
+Validation:
+Java source patch and project archive structure were checked. Android Gradle build/device export still need to be run on GitHub Actions/device.
+
+M29 captions (Nov 2026)
+- All 12 font files are now inside app/src/main/assets/fonts (no download at build). Luckiest Guy link was broken (404); fixed.
+- Build stops if any font file is missing.
+- Auto font by video type: Anton (gaming, reaction), Archivo Black (sports, movie), Poppins ExtraBold (everything else).
+- Spoken-word colour by video type (clean style): mint, pink, sky, coral, gold, peach, green, sand.
+- Not tested on a device. Java was not compiled here (no Android SDK).
+
+M30 song system (Nov 2026)
+- Song Brief (AI): names 3 songs for the selected clip (any song), with BPM and a reason. Buttons: Find on YouTube (plain search link), Copy name, Upload.
+- After upload the app finds each song's BPM and its 4 loudest parts. Each clip starts the song at a different loud part, so the same part is not used twice. Slow songs are tagged "emotional".
+- Export starts the song at that part (ClipExporter music.start).
+- Not done: zooms do not follow the song's beat yet (needs beat phase). Java not compiled here. Not tested on a device.
+
+M31 sounds (Nov 2026)
+- 22 real sounds (Mixkit) in app/src/main/assets/sfx: whoosh 4, riser 2, impact 7, glitch 6, pop 3. Named type_NN.wav, 16-bit mono 32 kHz.
+- The AI can now ask for "glitch" too, and is told to mix the types.
+- Each cue picks a file not used lately, with a small random pitch and volume change. The loudest moment of the sound lands on the cue.
+- If a type has no files, the old built-in synth sounds are used.
+- Skipped from pack 1 (not effects): radio signals, choir suspense (96 s), brass hum (21 s), drums of war, 8-bit gun, body cutting.
+- Tested: Sfx.java compiled and run with test stubs (runs differ, no clipping). Not tested on a phone; the full app was not compiled here.
+
+M32 sounds
+- Added riser_03..05 (helicopter-engine riser, space-stutter riser, trailer riser), impact_08 (intro transition), pop_04 (light pop). Now 27 sounds: whoosh 4, riser 5, impact 8, glitch 6, pop 4.
+
+M33 sounds
+- Added whoosh_05, whoosh_06. Now 29 sounds: whoosh 6, riser 5, impact 8, glitch 6, pop 4.
+
+M34 sounds
+- Added impact_09..12 (short bass hit, metal plate drop, wood plank drop, money bag drop). Now 33 sounds: whoosh 6, riser 5, impact 12, glitch 6, pop 4.
+- Skipped: wrong-answer buzzer (meme sound, no type for it yet), keys, ball, stones, tools box, rain.
